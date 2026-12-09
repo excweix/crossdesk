@@ -7,26 +7,42 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: mydesk-win-x64-portable
+  cancel-in-progress: true
 
 jobs:
   build-windows:
-    name: Build MyDesk installer (x64)
+    name: Build MyDesk portable client (x64)
     runs-on: windows-2022
     env:
       XMAKE_GLOBALDIR: D:\xmake_global
       MYDESK_VERSION: 1.7.9-mydesk
 
     steps:
-      # Restore the xmake package cache BEFORE checkout/build so dependency
-      # downloads are reused on every later push to the mydesk branch.
+      # Reuse downloaded xmake dependencies across pushes to mydesk.
       - name: Cache xmake dependencies
         uses: actions/cache@v5
         with:
           path: D:\xmake_global\.xmake\packages
-          key: mydesk-win-x64-xmake-v1-${{ hashFiles('xmake.lua', 'apps/desktop/xmake/**', 'deps/**/xmake.lua', '.gitmodules') }}
+          key: mydesk-win-x64-xmake-v2-${{ hashFiles('xmake.lua', 'apps/desktop/xmake/**', 'deps/**/xmake.lua', '.gitmodules') }}
           restore-keys: |
-            mydesk-win-x64-xmake-v1-
+            mydesk-win-x64-xmake-v2-
+
+      # Xmake >=2.6.6 has a built-in cross-platform compiler cache (MSVC too).
+      # Persist its cache directory so later rebuilds only compile changed files.
+      - name: Cache xmake compile cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            D:\xmake_global\cache
+            D:\xmake_global\.xmake\cache
+            C:\Users\runneradmin\.xmake\cache
+          key: mydesk-win-x64-ccache-v2-${{ github.sha }}
+          restore-keys: |
+            mydesk-win-x64-ccache-v2-
 
       - name: Checkout source and submodules
         uses: actions/checkout@v5
@@ -39,24 +55,36 @@ jobs:
         with:
           minimum-version: 3.1.1
 
-      - name: Configure and build installer
+      # Portable build: no NSIS installer, no Windows service registration,
+      # no Credential Provider / certificate changes on the target machine.
+      - name: Configure and build portable client
         shell: pwsh
         run: |
           $env:CROSSDESK_UPDATE_PUBLIC_KEY = ""
           xmake f -v -p windows -a x64 -m release `
             --CROSSDESK_VERSION=$env:MYDESK_VERSION `
-            --CROSSDESK_PORTABLE=false `
-            --USE_CUDA=false -y
+            --CROSSDESK_PORTABLE=true `
+            --USE_CUDA=false `
+            --ccache=y -y
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           xmake b -vy crossdesk
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./apps/desktop/scripts/windows/pkg.ps1 -Version $env:MYDESK_VERSION -Arch x64
+          ./apps/desktop/scripts/windows/pkg.ps1 -Version $env:MYDESK_VERSION -Arch x64 -Portable
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Upload MyDesk installer
+      - name: Upload MyDesk portable client
         uses: actions/upload-artifact@v4
         with:
-          name: mydesk-win-x64
-          path: apps/desktop/scripts/windows/mydesk-win-x64-${{ env.MYDESK_VERSION }}.exe
+          name: mydesk-win-x64-portable
+          path: apps/desktop/scripts/windows/mydesk-win-x64-portable-${{ env.MYDESK_VERSION }}.zip
           if-no-files-found: error
           retention-days: 30
+
+      # Stable download URL for every later rebuild.
+      - name: Publish to latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mydesk-portable-latest
+          name: MyDesk Portable (latest x64)
+          files: apps/desktop/scripts/windows/mydesk-win-x64-portable-${{ env.MYDESK_VERSION }}.zip
+          overwrite_files: true

@@ -5,6 +5,8 @@ on:
     branches:
       - "**"
       - "!ci/linux-build-image"
+      # mydesk uses the focused build-mydesk-windows.yml workflow instead.
+      - "!mydesk"
     tags:
       - "*"
       - "!ios-v*"
