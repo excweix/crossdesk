@@ -63,14 +63,14 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Arch = $Arch.ToLowerInvariant()
 $releaseDir = (Resolve-Path -LiteralPath (Join-Path $BuildRoot "windows\$Arch\release")).Path
 
-$application = Get-Item -LiteralPath (Join-Path $releaseDir "CrossDesk.exe")
+$application = Get-Item -LiteralPath (Join-Path $releaseDir "MyDesk.exe")
 if (($application.VersionInfo.FileDescription -eq "MyDesk Portable") -ne $Portable.IsPresent) {
-  throw "The CrossDesk build in $releaseDir does not match the requested package type."
+  throw "The MyDesk build in $releaseDir does not match the requested package type."
 }
 
 # Check the application and runtime DLLs, not the NSIS bootstrap or the
 # virtual display driver bundle (which deliberately contains both architectures).
-$requiredFiles = @("CrossDesk.exe", "crossdesk_service.exe", "crossdesk_session_helper.exe",
+$requiredFiles = @("MyDesk.exe", "crossdesk_service.exe", "crossdesk_session_helper.exe",
     "crossdesk_privacy_cursor_helper.exe", "crossdesk_privacy_window.dll", "slint_cpp.dll", "wgc_plugin.dll")
 if (!$Portable) { $requiredFiles += @("crossdesk_updater.exe", "crossdesk_unlock.dll") }
 $payload = @(foreach ($name in $requiredFiles) { Join-Path $releaseDir $name })
