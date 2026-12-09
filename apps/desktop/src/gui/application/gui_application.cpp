@@ -5697,7 +5697,7 @@ void GuiApplication::SyncStreamDisplayTabs(StreamView& view, bool connected) {
   for (size_t index = 0; index < display_info.size(); ++index) {
     const auto& name = display_info[index].name;
     auto full_name = UiText(localization::FormatDisplayLabel(index, name, localization_language_index_));
-    const auto& type = name == kCrossDeskVirtualDisplayName
+    const auto& type = name == kMyDeskVirtualDisplayName
         ? localization::Literal("虚拟屏", localization_language_index_)
         : localization::display_screen[localization_language_index_];
     auto tab_label = UiText(type + " " + std::to_string(index + 1));

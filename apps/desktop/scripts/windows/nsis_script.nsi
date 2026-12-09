@@ -5,17 +5,17 @@
 !define /ifndef APP_BUILD_DIR "..\..\..\..\build\windows\${TARGET_ARCH}\release"
 
 ; Installer initial constants
-!define PRODUCT_NAME "CrossDesk"
+!define PRODUCT_NAME "MyDesk"
 !define PRODUCT_VERSION "${VERSION}"
 !define PRODUCT_VERSION_NUMERIC "${VERSION_NUMERIC}"
-!define PRODUCT_PUBLISHER "CrossDesk"
+!define PRODUCT_PUBLISHER "MyDesk"
 !define PRODUCT_WEB_SITE "https://www.crossdesk.cn/"
-!define APP_NAME "CrossDesk"
-!define UNINSTALL_REG_KEY "CrossDesk"
-!define UNLOCK_CLSID "{FBEC31A3-7425-4EB0-9A95-C0F61B79CF3A}"
+!define APP_NAME "MyDesk"
+!define UNINSTALL_REG_KEY "MyDesk"
+!define UNLOCK_CLSID "{C1D2E3F4-5A6B-7C8D-9E0F-1029384756A1}"
 !define UNLOCK_PROVIDER "Software\Microsoft\Windows\CurrentVersion\Authentication\Credential Providers\${UNLOCK_CLSID}"
 !define UNLOCK_COM "Software\Classes\CLSID\${UNLOCK_CLSID}"
-!define PRODUCT_SERVICE_NAME "CrossDeskService"
+!define PRODUCT_SERVICE_NAME "MyDeskService"
 
 ; Installer icon path
 !define MUI_ICON "${__FILEDIR__}\..\..\resources\windows\crossdesk.ico"
@@ -30,7 +30,7 @@ RequestExecutionLevel admin
 !include "MUI.nsh"
 !include "nsDialogs.nsh"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TEXT "安装程序将安装 CrossDesk，并准备 Amyuni 虚拟显示驱动和 VB-Audio 的 VB-CABLE 虚拟声卡。已有驱动将直接复用。$\r$\n$\r$\nVB-CABLE 是捐赠软件，欢迎在 www.vb-cable.com 支持作者或购买许可。"
+!define MUI_WELCOMEPAGE_TEXT "安装程序将安装 MyDesk，并准备 Amyuni 虚拟显示驱动和 VB-Audio 的 VB-CABLE 虚拟声卡。已有驱动将直接复用。$\r$\n$\r$\nVB-CABLE 是捐赠软件，欢迎在 www.vb-cable.com 支持作者或购买许可。"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -60,13 +60,13 @@ Var PurgeLocalData
 
 Function .onInit
     ${IfNot} ${AtLeastWin10}
-        MessageBox MB_ICONSTOP|MB_OK "CrossDesk 需要 Windows 10 或更高版本。" /SD IDOK
+        MessageBox MB_ICONSTOP|MB_OK "MyDesk 需要 Windows 10 或更高版本。" /SD IDOK
         SetErrorLevel 1
         Abort
     ${EndIf}
     !if "${TARGET_ARCH}" == "x64"
         ${IfNot} ${RunningX64}
-            MessageBox MB_ICONSTOP|MB_OK "For 32-bit Windows, use the CrossDesk x86 installer." /SD IDOK
+            MessageBox MB_ICONSTOP|MB_OK "For 32-bit Windows, use the MyDesk x86 installer." /SD IDOK
             SetErrorLevel 1
             Abort
         ${EndIf}
@@ -81,19 +81,19 @@ Function .onInit
 FunctionEnd
 
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
-OutFile "crossdesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
+OutFile "mydesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
 VIProductVersion "${PRODUCT_VERSION_NUMERIC}"
-VIAddVersionKey /LANG=2052 "CompanyName" "CrossDesk"
-VIAddVersionKey /LANG=2052 "FileDescription" "CrossDesk Installer"
+VIAddVersionKey /LANG=2052 "CompanyName" "MyDesk"
+VIAddVersionKey /LANG=2052 "FileDescription" "MyDesk Installer"
 VIAddVersionKey /LANG=2052 "FileVersion" "${PRODUCT_VERSION}"
-VIAddVersionKey /LANG=2052 "LegalCopyright" "Copyright (C) CrossDesk contributors"
-VIAddVersionKey /LANG=2052 "OriginalFilename" "crossdesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
+VIAddVersionKey /LANG=2052 "LegalCopyright" "Copyright (C) MyDesk contributors"
+VIAddVersionKey /LANG=2052 "OriginalFilename" "mydesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
 VIAddVersionKey /LANG=2052 "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey /LANG=2052 "ProductVersion" "${PRODUCT_VERSION}"
 !if "${TARGET_ARCH}" == "x64"
-    InstallDir "$PROGRAMFILES64\CrossDesk"
+    InstallDir "$PROGRAMFILES64\MyDesk"
 !else
-    InstallDir "$PROGRAMFILES\CrossDesk"
+    InstallDir "$PROGRAMFILES\MyDesk"
 !endif
 InstallDirRegKey HKCU "Software\${PRODUCT_NAME}" "InstallDir"
 ShowInstDetails show
@@ -105,12 +105,12 @@ Section "MainSection"
         Goto installApp
     ${EndIf}
     ; Check if CrossDesk is running
-    StrCpy $1 "CrossDesk.exe"
+    StrCpy $1 "MyDesk.exe"
     
     nsProcess::_FindProcess "$1"
     Pop $R0
     ${If} $R0 = 0  ;
-        MessageBox MB_ICONQUESTION|MB_YESNO "CrossDesk is running. Do you want to close it and continue the installation?" IDYES closeApp IDNO cancelInstall
+        MessageBox MB_ICONQUESTION|MB_YESNO "MyDesk is running. Do you want to close it and continue the installation?" IDYES closeApp IDNO cancelInstall
     ${Else}
         Goto installApp
     ${EndIf}
@@ -134,7 +134,7 @@ installApp:
     SetOverwrite on
 
     ; Main application executable path
-    File /oname=CrossDesk.exe "${APP_BUILD_DIR}\crossdesk.exe"
+    File /oname=MyDesk.exe "${APP_BUILD_DIR}\crossdesk.exe"
     File "${APP_BUILD_DIR}\crossdesk_updater.exe"
     ; Bundle service-side binaries required by the Windows service flow
     File "${APP_BUILD_DIR}\crossdesk_service.exe"
@@ -164,7 +164,7 @@ installApp:
         File "${APP_BUILD_DIR}\crossdesk_unlock.dll"
         WriteRegStr HKLM "${UNLOCK_COM}\InprocServer32" "" "$SYSDIR\crossdesk_unlock.dll"
         WriteRegStr HKLM "${UNLOCK_COM}\InprocServer32" "ThreadingModel" "Apartment"
-        WriteRegStr HKLM "${UNLOCK_PROVIDER}" "" "CrossDesk"
+        WriteRegStr HKLM "${UNLOCK_PROVIDER}" "" "MyDesk"
         SetOutPath "$INSTDIR"
     !if "${TARGET_ARCH}" == "x64"
         ${EnableX64FSRedirection}
@@ -179,12 +179,12 @@ installApp:
     ; Import the previous user's startup preference after installing service
     ; binaries. The migration CLI also runs during a silent updater install.
     ClearErrors
-    ExecWait '"$INSTDIR\CrossDesk.exe" --autostart-migrate' $0
+    ExecWait '"$INSTDIR\MyDesk.exe" --autostart-migrate' $0
     ${If} ${Errors}
     ${OrIf} $0 != 0
-        DetailPrint "CrossDesk will retry auto-start migration on the next launch."
+        DetailPrint "MyDesk will retry auto-start migration on the next launch."
         IfSilent +2
-        MessageBox MB_ICONEXCLAMATION|MB_OK "CrossDesk will retry auto-start migration when you next open it."
+        MessageBox MB_ICONEXCLAMATION|MB_OK "MyDesk will retry auto-start migration when you next open it."
     ${EndIf}
 
     ; Write uninstall information
@@ -196,7 +196,7 @@ installApp:
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "Publisher" "${PRODUCT_PUBLISHER}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "URLInfoAbout" "${PRODUCT_WEB_SITE}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "DisplayIcon" "$INSTDIR\CrossDesk.exe"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "DisplayIcon" "$INSTDIR\MyDesk.exe"
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "NoModify" 1
     WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${UNINSTALL_REG_KEY}" "NoRepair" 1
     WriteRegStr HKCU "Software\${PRODUCT_NAME}" "InstallDir" "$INSTDIR"
@@ -204,20 +204,20 @@ SectionEnd
 
 Section -AdditionalIcons
     ; Desktop shortcut
-    CreateShortCut "$DESKTOP\${PRODUCT_NAME}.lnk" "$INSTDIR\CrossDesk.exe" "" "$INSTDIR\CrossDesk.exe"
+    CreateShortCut "$DESKTOP\${PRODUCT_NAME}.lnk" "$INSTDIR\MyDesk.exe" "" "$INSTDIR\MyDesk.exe"
 
     ; Start menu shortcut
-    CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}.lnk" "$INSTDIR\CrossDesk.exe" "" "$INSTDIR\CrossDesk.exe"
+    CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}.lnk" "$INSTDIR\MyDesk.exe" "" "$INSTDIR\MyDesk.exe"
 SectionEnd
 
 Section "Uninstall"
     ; Check if CrossDesk is running
-    StrCpy $1 "CrossDesk.exe"
+    StrCpy $1 "MyDesk.exe"
     
     nsProcess::_FindProcess "$1"
     Pop $R0
     ${If} $R0 = 0
-        MessageBox MB_ICONQUESTION|MB_YESNO "CrossDesk is running. Do you want to close it and uninstall?" IDYES closeApp IDNO cancelUninstall
+        MessageBox MB_ICONQUESTION|MB_YESNO "MyDesk is running. Do you want to close it and uninstall?" IDYES closeApp IDNO cancelUninstall
     ${Else}
         Goto uninstallApp
     ${EndIf}
@@ -235,10 +235,10 @@ cancelUninstall:
 
 uninstallApp:
     ClearErrors
-    ExecWait '"$INSTDIR\CrossDesk.exe" --autostart-uninstall' $0
+    ExecWait '"$INSTDIR\MyDesk.exe" --autostart-uninstall' $0
     ${If} ${Errors}
     ${OrIf} $0 != 0
-        MessageBox MB_ICONEXCLAMATION|MB_OK "Could not remove CrossDesk auto-start. Remove any remaining CrossDesk Autostart tasks in Task Scheduler."
+        MessageBox MB_ICONEXCLAMATION|MB_OK "Could not remove MyDesk auto-start. Remove any remaining MyDesk Autostart tasks in Task Scheduler."
     ${EndIf}
 
     ; LogonUI loads this DLL as SYSTEM. Always use the native, protected
@@ -262,10 +262,10 @@ uninstallApp:
     Call un.UnregisterInstalledService
     ${If} $PurgeLocalData == ${BST_CHECKED}
         ClearErrors
-        ExecWait '"$INSTDIR\CrossDesk.exe" --purge-local-data' $0
+        ExecWait '"$INSTDIR\MyDesk.exe" --purge-local-data' $0
         ${If} ${Errors}
         ${OrIf} $0 != 0
-            MessageBox MB_ICONSTOP|MB_OK "未能清除全部 CrossDesk 数据。请关闭占用这些文件的程序，然后重新运行卸载。" /SD IDOK
+            MessageBox MB_ICONSTOP|MB_OK "未能清除全部 MyDesk 数据。请关闭占用这些文件的程序，然后重新运行卸载。" /SD IDOK
             SetErrorLevel 1
             Quit
         ${EndIf}
@@ -273,7 +273,7 @@ uninstallApp:
     Call un.RemoveUsbmmiddDriver
 
     ; Delete main executable and uninstaller
-    Delete "$INSTDIR\CrossDesk.exe"
+    Delete "$INSTDIR\MyDesk.exe"
     Delete "$INSTDIR\crossdesk_updater.exe"
     Delete "$INSTDIR\crossdesk_service.exe"
     Delete "$INSTDIR\crossdesk_session_helper.exe"
@@ -302,7 +302,7 @@ SectionEnd
 !macro PrepareDriver name argument
     DetailPrint "正在准备 ${name}"
     ClearErrors
-    ExecWait '"$INSTDIR\CrossDesk.exe" ${argument}' $0
+    ExecWait '"$INSTDIR\MyDesk.exe" ${argument}' $0
     ${If} ${Errors}
         StrCpy $0 1603
     ${EndIf}
@@ -319,7 +319,7 @@ SectionEnd
     ${ElseIf} $0 != 0
         StrCpy $DriverSetupResult 1603
         DetailPrint "${name} 驱动准备失败，错误码 $0。"
-        MessageBox MB_ICONEXCLAMATION|MB_OK "${name} 驱动准备失败（错误码 $0）。CrossDesk 将继续安装。可以重新运行安装包重试。" /SD IDOK
+        MessageBox MB_ICONEXCLAMATION|MB_OK "${name} 驱动准备失败（错误码 $0）。MyDesk 将继续安装。可以重新运行安装包重试。" /SD IDOK
     ${Else}
         DetailPrint "${name} 驱动已安装。"
     ${EndIf}
@@ -340,13 +340,13 @@ Function .onInstSuccess
 FunctionEnd
 
 Function un.DataPage
-    !insertmacro MUI_HEADER_TEXT "卸载 CrossDesk" "默认保留本地数据，供重新安装时使用。"
+    !insertmacro MUI_HEADER_TEXT "卸载 MyDesk" "默认保留本地数据，供重新安装时使用。"
     nsDialogs::Create 1018
     Pop $0
     ${If} $0 == error
         Abort
     ${EndIf}
-    ${NSD_CreateCheckbox} 0 4u 100% 14u "同时删除 CrossDesk 本地数据"
+    ${NSD_CreateCheckbox} 0 4u 100% 14u "同时删除 MyDesk 本地数据"
     Pop $PurgeCheckbox
     ${NSD_CreateLabel} 12u 23u 94% 42u "删除本机设备 ID、保存的密码、可信设备、当前用户的设置和连接记录，以及应用和服务日志。删除后无法恢复。"
     Pop $0
@@ -361,7 +361,7 @@ Function LaunchApp
     ${If} $UpdateMode = 1
         Return
     ${EndIf}
-    Exec "$INSTDIR\CrossDesk.exe"
+    Exec "$INSTDIR\MyDesk.exe"
 FunctionEnd
 
 Function .onInstFailed
@@ -369,36 +369,36 @@ Function .onInstFailed
 FunctionEnd
 
 Function StopInstalledService
-    IfFileExists "$INSTDIR\CrossDesk.exe" 0 stop_with_sc
+    IfFileExists "$INSTDIR\MyDesk.exe" 0 stop_with_sc
     IfFileExists "$INSTDIR\crossdesk_service.exe" 0 stop_with_sc
 
-    DetailPrint "Stopping existing CrossDesk service"
-    ExecWait '"$INSTDIR\CrossDesk.exe" --service-stop' $0
+    DetailPrint "Stopping existing MyDesk service"
+    ExecWait '"$INSTDIR\MyDesk.exe" --service-stop' $0
     ${If} $0 = 0
         Return
     ${EndIf}
 
 stop_with_sc:
-    DetailPrint "Stopping existing CrossDesk service via Service Control Manager"
+    DetailPrint "Stopping existing MyDesk service via Service Control Manager"
     ExecWait '"$SYSDIR\sc.exe" stop ${PRODUCT_SERVICE_NAME}' $0
     ${If} $0 != 0
     ${AndIf} $0 != 1060
     ${AndIf} $0 != 1062
-        MessageBox MB_ICONSTOP|MB_OK "Failed to stop the existing CrossDesk service. The installation will be aborted."
+        MessageBox MB_ICONSTOP|MB_OK "Failed to stop the existing MyDesk service. The installation will be aborted."
         Abort
     ${EndIf}
     Sleep 1500
 FunctionEnd
 
 Function RegisterInstalledService
-    IfFileExists "$INSTDIR\CrossDesk.exe" 0 missing_service_binary
+    IfFileExists "$INSTDIR\MyDesk.exe" 0 missing_service_binary
     IfFileExists "$INSTDIR\crossdesk_service.exe" 0 missing_service_binary
     IfFileExists "$INSTDIR\crossdesk_session_helper.exe" 0 missing_service_binary
 
-    DetailPrint "Registering CrossDesk service"
-    ExecWait '"$INSTDIR\CrossDesk.exe" --service-install' $0
+    DetailPrint "Registering MyDesk service"
+    ExecWait '"$INSTDIR\MyDesk.exe" --service-install' $0
     ${If} $0 != 0
-        MessageBox MB_ICONSTOP|MB_OK "Failed to register the CrossDesk service. The installation will be aborted."
+        MessageBox MB_ICONSTOP|MB_OK "Failed to register the MyDesk service. The installation will be aborted."
         Abort
     ${EndIf}
 
@@ -407,20 +407,20 @@ Function RegisterInstalledService
     ${If} ${RunningX64}
         SetRegView 64
     ${EndIf}
-    ReadRegDWORD $1 HKLM "Software\CrossDesk\Unattended" "Enabled"
+    ReadRegDWORD $1 HKLM "Software\MyDesk\Unattended" "Enabled"
     SetRegView 32
     ${If} $1 = 1
-        ExecWait '"$INSTDIR\CrossDesk.exe" --service-start' $0
+        ExecWait '"$INSTDIR\MyDesk.exe" --service-start' $0
         ${If} $0 != 0
-            MessageBox MB_ICONEXCLAMATION|MB_OK "Could not restart the unattended host. Run CrossDesk.exe --service-start from an administrator terminal."
+            MessageBox MB_ICONEXCLAMATION|MB_OK "Could not restart the unattended host. Run MyDesk.exe --service-start from an administrator terminal."
         ${EndIf}
     ${EndIf}
-    DetailPrint "CrossDesk service registered"
+    DetailPrint "MyDesk service registered"
 
     Return
 
 missing_service_binary:
-    MessageBox MB_ICONSTOP|MB_OK "CrossDesk service files are missing from the installer package. The installation will be aborted."
+    MessageBox MB_ICONSTOP|MB_OK "MyDesk service files are missing from the installer package. The installation will be aborted."
     Abort
 FunctionEnd
 
@@ -429,27 +429,27 @@ Function un.UnregisterInstalledService
     ${If} ${RunningX64}
         SetRegView 64
     ${EndIf}
-    DeleteRegKey HKLM "Software\CrossDesk\Unattended"
+    DeleteRegKey HKLM "Software\MyDesk\Unattended"
     SetRegView 32
-    IfFileExists "$INSTDIR\CrossDesk.exe" 0 unregister_with_sc
+    IfFileExists "$INSTDIR\MyDesk.exe" 0 unregister_with_sc
 
-    DetailPrint "Stopping CrossDesk service"
-    ExecWait '"$INSTDIR\CrossDesk.exe" --service-stop' $0
+    DetailPrint "Stopping MyDesk service"
+    ExecWait '"$INSTDIR\MyDesk.exe" --service-stop' $0
     ${If} $0 = 0
-        DetailPrint "Removing CrossDesk service"
-        ExecWait '"$INSTDIR\CrossDesk.exe" --service-uninstall' $0
+        DetailPrint "Removing MyDesk service"
+        ExecWait '"$INSTDIR\MyDesk.exe" --service-uninstall' $0
         ${If} $0 = 0
             Return
         ${EndIf}
     ${EndIf}
 
 unregister_with_sc:
-    DetailPrint "Removing CrossDesk service via Service Control Manager"
+    DetailPrint "Removing MyDesk service via Service Control Manager"
     ExecWait '"$SYSDIR\sc.exe" stop ${PRODUCT_SERVICE_NAME}' $0
     ${If} $0 != 0
     ${AndIf} $0 != 1060
     ${AndIf} $0 != 1062
-        MessageBox MB_ICONSTOP|MB_OK "Failed to stop the CrossDesk service. Uninstall will be aborted."
+        MessageBox MB_ICONSTOP|MB_OK "Failed to stop the MyDesk service. Uninstall will be aborted."
         Abort
     ${EndIf}
     Sleep 1500
@@ -457,7 +457,7 @@ unregister_with_sc:
     ExecWait '"$SYSDIR\sc.exe" delete ${PRODUCT_SERVICE_NAME}' $0
     ${If} $0 != 0
     ${AndIf} $0 != 1060
-        MessageBox MB_ICONSTOP|MB_OK "Failed to remove the CrossDesk service. Uninstall will be aborted."
+        MessageBox MB_ICONSTOP|MB_OK "Failed to remove the MyDesk service. Uninstall will be aborted."
         Abort
     ${EndIf}
 FunctionEnd
@@ -502,7 +502,7 @@ Function un.RemoveUsbmmiddDriver
         Goto confirm_absence
     ${EndIf}
 
-    DetailPrint "Removing the usbmmidd virtual display driver installed by CrossDesk"
+    DetailPrint "Removing the usbmmidd virtual display driver installed by MyDesk"
     ; Unplug every virtual monitor first (the driver allows up to four).
     StrCpy $1 0
 unplug_loop:

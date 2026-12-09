@@ -8,7 +8,7 @@
 
 namespace crossdesk {
 namespace {
-constexpr wchar_t kRegistryKey[] = L"SOFTWARE\\CrossDesk\\Unattended";
+constexpr wchar_t kRegistryKey[] = L"SOFTWARE\\MyDesk\\Unattended";
 std::filesystem::path KnownFolder(REFKNOWNFOLDERID id) {
   PWSTR value = nullptr;
   if (FAILED(SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, nullptr, &value)))
@@ -21,14 +21,14 @@ std::filesystem::path KnownFolder(REFKNOWNFOLDERID id) {
 
 std::filesystem::path UnattendedDataPath() {
   const auto base = KnownFolder(FOLDERID_ProgramData);
-  return base.empty() ? base : base / L"CrossDeskUnattended";
+  return base.empty() ? base : base / L"MyDeskUnattended";
 }
 
 std::filesystem::path UnattendedLogPath() {
   // The logger opens and rotates files by name. Keep these writes in the
   // SYSTEM profile even when the machine identity directory needs recovery.
   const auto base = KnownFolder(FOLDERID_LocalAppData);
-  return base.empty() ? base : base / L"CrossDesk" / L"logs" / L"unattended";
+  return base.empty() ? base : base / L"MyDesk" / L"logs" / L"unattended";
 }
 
 DWORD RemoveUninstallData() {
