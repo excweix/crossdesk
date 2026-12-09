@@ -105,6 +105,10 @@ class ConfigCenter {
   int SetDaemon(bool enable_daemon);
   int SetPrivacyScreen(bool enable_privacy_screen);
   int SetPrivacyLocalUnlock(bool allowed);
+  // Match the controlled virtual display to the controller's current screen
+  // resolution once when a session is established. Enabled by default.
+  int SetAdaptiveDisplay(bool enabled);
+  bool IsAdaptiveDisplay() const { return adaptive_display_.load(); }
 #ifdef __APPLE__
   int SetAutoVirtualDisplay(bool enabled);
   bool IsAutoVirtualDisplay() const { return auto_virtual_display_.load(); }
@@ -242,6 +246,7 @@ class ConfigCenter {
   std::atomic<bool> auto_virtual_display_{true};
   std::atomic<bool> macos_immersive_fullscreen_{true};
 #endif
+  std::atomic<bool> adaptive_display_{true};
   std::atomic<bool> mute_local_audio_{false};
   std::atomic<bool> lock_on_disconnect_{false};
   std::atomic<bool> trusted_devices_only_{false};

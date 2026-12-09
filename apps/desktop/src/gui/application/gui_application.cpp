@@ -2245,6 +2245,7 @@ void GuiApplication::ResetSettingsUi(bool gallery_window) {
   main->set_privacy_on_connect_enabled(
       config_center_->IsEnablePrivacyScreen());
   main->set_privacy_local_unlock_allowed(config_center_->IsPrivacyLocalUnlockAllowed());
+  main->set_adaptive_display(config_center_->IsAdaptiveDisplay());
 #ifdef __APPLE__
   main->set_auto_virtual_display_available(true);
   main->set_auto_virtual_display(config_center_->IsAutoVirtualDisplay());
@@ -7203,6 +7204,12 @@ bool GuiApplication::PersistSettingsFromUi(bool gallery_window) {
     if (wall_changed) previous_wall.Save(shared_wall_path);
     main->set_settings_save_error(UiText(
         localization::Literal("无法保存隐私屏解锁设置，请重试。", localization_language_index_)));
+    return false;
+  }
+  if (config_center_->SetAdaptiveDisplay(main->get_adaptive_display()) != 0) {
+    if (wall_changed) previous_wall.Save(shared_wall_path);
+    main->set_settings_save_error(UiText(
+        localization::Literal("保存失败，请重试", localization_language_index_)));
     return false;
   }
 #ifdef __APPLE__

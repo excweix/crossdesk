@@ -194,6 +194,8 @@ export global UiStrings {
     in-out property <string> unknown-platform: "Unknown platform";
     in-out property <string> privacy-local-unlock: "Allow privacy screen unlock while controlled";
     in-out property <string> auto-virtual-display: "Create a virtual display when no monitor is connected";
+    in-out property <string> adaptive-display: "Adaptive display";
+    in-out property <string> adaptive-display-hint: "When controlling a device, set its display resolution to match this screen on connect.";
     in-out property <string> keyboard-settings: "Keyboard";
     in-out property <string> swap-macos-ctrl-cmd: "Swap Ctrl and Command on macOS";
     in-out property <string> swap-macos-ctrl-cmd-hint: "When controlling macOS, Ctrl sends Command and Win or Super sends Control.";
@@ -990,6 +992,7 @@ export component MainWindow inherits Window {
     in-out property <bool> privacy-local-unlock-allowed: true;
     in property <bool> auto-virtual-display-available: false;
     in-out property <bool> auto-virtual-display: true;
+    in-out property <bool> adaptive-display: true;
     in property <bool> immersive-fullscreen-available: false;
     in-out property <bool> immersive-fullscreen: true;
     in property <bool> swap-macos-ctrl-cmd-available: false;
@@ -3431,10 +3434,18 @@ export component MainWindow inherits Window {
                         spacing: 14px;
                         SettingsGroup {
                             title: GalleryStrings.texts[114];
-                            rows: 1 + (root.slint-backend-options.length > 0 ? 1 : 0) + (root.immersive-fullscreen-available ? 1 : 0);
+                            rows: 2 + (root.slint-backend-options.length > 0 ? 1 : 0) + (root.immersive-fullscreen-available ? 1 : 0);
                             SettingsRow {
-                                label: UiStrings.language; divider: root.immersive-fullscreen-available || root.slint-backend-options.length > 0;
+                                label: UiStrings.language; divider: true;
                                 SettingsSelect { x: parent.width - 192px; y: 4px; width: 180px; model: root.language-options; current-index <=> root.language-index; }
+                            }
+                            SettingsHintToggleRow {
+                                label: UiStrings.adaptive-display;
+                                divider: root.immersive-fullscreen-available || root.slint-backend-options.length > 0;
+                                checked <=> root.adaptive-display;
+                                hover-changed(show, px, py) => {
+                                    root.update-toggle-hint(UiStrings.adaptive-display-hint, show, px, py);
+                                }
                             }
                             if root.immersive-fullscreen-available: SettingsHintToggleRow {
                                 label: UiStrings.immersive-fullscreen;

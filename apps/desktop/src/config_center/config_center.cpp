@@ -302,6 +302,8 @@ int ConfigCenter::Load(LoadMode mode) {
       ini_->GetBoolValue(section_, "enable_privacy_screen", false));
   privacy_local_unlock_allowed_.store(
       ini_->GetBoolValue(section_, "privacy_local_unlock_allowed", true));
+  adaptive_display_.store(
+      ini_->GetBoolValue(section_, "adaptive_display", true));
 #ifdef __APPLE__
   auto_virtual_display_.store(ini_->GetBoolValue(section_, "auto_virtual_display", true));
   macos_immersive_fullscreen_.store(ini_->GetBoolValue(section_, "macos_immersive_fullscreen", true));
@@ -474,6 +476,7 @@ int ConfigCenter::Save() {
                     enable_privacy_screen_.load());
   ini_->SetBoolValue(section_, "privacy_local_unlock_allowed",
                     privacy_local_unlock_allowed_.load());
+  ini_->SetBoolValue(section_, "adaptive_display", adaptive_display_.load());
 #ifdef __APPLE__
   ini_->SetBoolValue(section_, "auto_virtual_display", auto_virtual_display_.load());
   ini_->SetBoolValue(section_, "macos_immersive_fullscreen", macos_immersive_fullscreen_.load());
@@ -981,6 +984,13 @@ int ConfigCenter::SetPrivacyLocalUnlock(bool allowed) {
 
 bool ConfigCenter::IsPrivacyLocalUnlockAllowed() const {
   return privacy_local_unlock_allowed_.load();
+}
+
+int ConfigCenter::SetAdaptiveDisplay(bool enabled) {
+  if (adaptive_display_.load() == enabled) return 0;
+  if (StoreValues({{"adaptive_display", enabled ? "true" : "false"}}) != 0) return -1;
+  adaptive_display_.store(enabled);
+  return 0;
 }
 
 #ifdef __APPLE__

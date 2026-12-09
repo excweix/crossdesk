@@ -2,6 +2,8 @@
 
 #include <SDL3/SDL_timer.h>
 
+#include <cstdlib>
+
 #include "rd_log.h"
 
 #ifdef _WIN32
@@ -115,6 +117,68 @@ bool GuiRuntime::ApplyHostDisplayResolution(const DisplayResolutionChange &chang
 #else
   return false;
 #endif
+}
+
+void GuiRuntime::TryApplyAdaptiveResolution(const std::string& id,
+                                            RemoteSession& props) {
+  // Caller holds props.display_resolution_mutex_.
+  if (!config_center_ || !config_center_->IsAdaptiveDisplay()) return;
+  if (props.closing_ || props.view_only_ || !props.peer_) return;
+  if (props.connection_status_ != MiniRtcConnectionStatus::MiniRtcConnectionConnected)
+    return;
+  auto& state = props.display_resolution_;
+  if (state.pending) return;
+
+  // The controller's current screen resolution (primary/first active screen).
+  const auto controller_screens = QueryHostDisplayResolutions();
+  DisplayResolution target{};
+  for (const auto& screen : controller_screens) {
+    if (ValidDisplayResolution(screen.current)) {
+      target = screen.current;
+      break;
+    }
+  }
+  if (!ValidDisplayResolution(target)) return;
+
+  // Choose a controlled display whose supported modes can carry that target.
+  // Prefer an exact match; otherwise take the closest available mode so a
+  // headless host with a limited mode table still adapts sensibly.
+  const DisplayResolutionInfo* chosen_display = nullptr;
+  DisplayResolution chosen_mode{};
+  int best_cost = -1;
+  for (const auto& display : state.displays) {
+    for (const auto& mode : display.modes) {
+      const int cost = std::abs(mode.width - target.width) +
+                       std::abs(mode.height - target.height);
+      if (best_cost < 0 || cost < best_cost) {
+        best_cost = cost;
+        chosen_display = &display;
+        chosen_mode = mode;
+      }
+    }
+  }
+  if (!chosen_display) return;
+
+  // state.Begin() is a no-op when the controlled display is already at the
+  // selected mode, which keeps repeated host-info updates from cycling.
+  const DisplayResolutionChange selection{chosen_display->display_id,
+      chosen_display->display_key, chosen_mode};
+  if (!state.Begin(selection, SDL_GetTicks())) return;
+  RemoteAction action;
+  action.type = ControlType::display_resolution;
+  action.resolution_change = state.requested;
+  const auto message = action.to_json();
+  if (MiniRtcSendReliableDataFrame(props.peer_, message.data(), message.size(),
+                                   props.control_data_label_.c_str()) != 0) {
+    LOG_WARN("Adaptive display: failed to send resolution request to {}", id);
+    if (state.requested.request_id == action.resolution_change.request_id) {
+      state.pending = false;
+      state.failed = true;
+    }
+  } else {
+    LOG_INFO("Adaptive display: matching {} to controller {}x{}", id,
+             chosen_mode.width, chosen_mode.height);
+  }
 }
 
 void GuiRuntime::RestoreHostDisplayResolutions(bool force) {

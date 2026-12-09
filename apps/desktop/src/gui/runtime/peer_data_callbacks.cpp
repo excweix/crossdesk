@@ -570,9 +570,13 @@ void PeerEventHandler::OnReceiveDataBuffer(
     }
 
     if (is_client_mode) {
-      if (props && source_id == props->control_data_label_) {
+      if (props && source_id == props->control_data_label_ &&
+          !remote_action.display_resolutions.empty()) {
         std::lock_guard lock(props->display_resolution_mutex_);
         props->display_resolution_.displays = std::move(remote_action.display_resolutions);
+        // Adaptive display: once the controlled host advertises its displays,
+        // try to match them to this controller's current screen resolution.
+        runtime->TryApplyAdaptiveResolution(remote_id, *props);
       }
       if (props && source_id == props->control_data_label_) {
         std::lock_guard lock(props->remote_version_mutex_);

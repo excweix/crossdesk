@@ -198,6 +198,8 @@ inline int ApplyMainWindowStrings(
   strings.set_unknown_platform(Text(localization::unknown_platform[language]));
   strings.set_privacy_local_unlock(Text(localization::privacy_local_unlock[language]));
   strings.set_auto_virtual_display(Text(localization::auto_virtual_display[language]));
+  strings.set_adaptive_display(Text(localization::adaptive_display[language]));
+  strings.set_adaptive_display_hint(Text(localization::adaptive_display_hint[language]));
   strings.set_immersive_fullscreen(Text(localization::immersive_fullscreen[language]));
   strings.set_immersive_fullscreen_hint(Text(localization::immersive_fullscreen_hint[language]));
   strings.set_keyboard_settings(Text(localization::keyboard_settings[language]));

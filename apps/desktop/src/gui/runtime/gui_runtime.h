@@ -252,6 +252,11 @@ class GuiRuntime : protected gui_detail::GuiState {
                                     PeerEventHandler* source,
                                     const DisplayResolutionChange& change);
   void HandleDisplayResolutionChanges();
+  // Called on the client when the controlled host advertises its displays.
+  // Once per connection, try to match the controlled (virtual) display to the
+  // controller's current screen resolution when adaptive display is enabled.
+  // Caller must hold props.display_resolution_mutex_.
+  void TryApplyAdaptiveResolution(const std::string& id, RemoteSession& props);
   void RestoreHostDisplayResolutions(bool force = false);
   bool ApplyHostDisplayResolution(const DisplayResolutionChange& change,
                                   std::optional<DisplayResolution> pixel_size = std::nullopt);
