@@ -69,6 +69,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           xmake b -vy crossdesk
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The mydesk branch renamed the packaged exe to MyDesk.exe, but xmake
+          # still emits crossdesk.exe. Provide the name pkg.ps1 expects.
+          $releaseDir = "build\windows\x64\release"
+          Copy-Item -LiteralPath (Join-Path $releaseDir "crossdesk.exe") `
+            -Destination (Join-Path $releaseDir "MyDesk.exe") -Force
           ./apps/desktop/scripts/windows/pkg.ps1 -Version $env:MYDESK_VERSION -Arch x64 -Portable
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
